@@ -1,0 +1,42 @@
+name: Submit a wallpaper
+description: Suggest a wallpaper for maintainer review
+title: "[Wallpaper]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a wallpaper. Attach the image to this issue after creating it. Issue attachments are not added automatically: a maintainer will download, inspect, sanitize, and submit approved images through a reviewed pull request.
+
+        Do not attach confidential or personally sensitive images. Please use a pull request if you can; see the contribution guide for details.
+  - type: input
+    id: title
+    attributes:
+      label: Wallpaper title
+      placeholder: Mountain sunset
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Suggested category
+      placeholder: nature
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source and license
+      description: Include the original URL, creator, license, and permission to redistribute if known. Leave unknown details blank; a maintainer may follow up.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description and tags
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights confirmation
+      options:
+        - label: I own this image or have permission to redistribute it.
+          required: true
+        - label: I have removed personal or confidential information.
+          required: true
