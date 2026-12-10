@@ -143,17 +143,17 @@ def validate(root):
             if path.suffix.lower() not in FORMATS:
                 errors.append(f"{path.relative_to(root)}: unsupported file type under wallpapers/")
                 continue
+            meta = metadata_root / rel.parts[0] / f"{path.stem}.json"
+            if meta.is_symlink():
+                errors.append(f"{meta.relative_to(root)}: symlinks are not allowed")
+                continue
+            if not meta.is_file():
+                errors.append(f"{path.relative_to(root)}: missing metadata/{rel.parts[0]}/{path.stem}.json")
+                continue
+            expected_metadata.add(meta)
             try:
                 image, _fmt = load_image(path)
-                meta = metadata_root / rel.parts[0] / f"{path.stem}.json"
-                if meta.is_symlink():
-                    errors.append(f"{meta.relative_to(root)}: symlinks are not allowed")
-                    continue
-                if not meta.is_file():
-                    errors.append(f"{path.relative_to(root)}: missing metadata/{rel.parts[0]}/{path.stem}.json")
-                    continue
                 validate_metadata(meta, rel.parts[0], image.size)
-                expected_metadata.add(meta)
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 fingerprint = difference_hash(image)
                 images[path] = (digest, fingerprint)
@@ -292,12 +292,13 @@ def add_interactively(source=None):
     metadata_directory.mkdir(parents=True, exist_ok=True)
     try:
         sanitize(source, destination)
+        cleaned_image, _cleaned_format = load_image(destination)
         metadata = {
             "title": title,
             "category": category,
             "subcategory": None,
             "tags": tags,
-            "resolution": f"{image.width}x{image.height}",
+            "resolution": f"{cleaned_image.width}x{cleaned_image.height}",
             "source_url": source_url,
             "creator": creator,
             "license": license_name,
